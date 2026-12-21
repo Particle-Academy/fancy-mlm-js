@@ -1,6 +1,6 @@
 {
   "name": "@particle-academy/fancy-mlm",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Framework-agnostic multi-level referral / network-marketing engine — Node/TS mirror of particle-academy/fancy-mlm (PHP). Same plan JSON, identical rewards.",
   "keywords": [
     "mlm",
@@ -46,6 +46,7 @@
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
+    "pretest": "tsup",
     "test": "vitest run",
     "lint": "tsc --noEmit",
     "prepublishOnly": "tsup"

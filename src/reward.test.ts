@@ -86,6 +86,10 @@ describe("amountAsInt — matches PHP's round(), which is half away from zero", 
     expect(amountAsInt(reward(-42))).toBe(-42);
   });
 
+  it.each([Number.NaN, Infinity, -Infinity])("refuses %s, which is not an amount", (amount) => {
+    expect(() => amountAsInt(reward(amount))).toThrow(RangeError);
+  });
+
   it("never returns negative zero", () => {
     // `Math.sign(-0.4) * Math.round(0.4)` is -0, which is === 0 but serialises
     // as "-0" in JSON and would show up in a ledger export.

@@ -9,12 +9,14 @@ works in this repo.
 
 ```bash
 npm install
-npm test       # vitest (mirrors the PHP test vectors)
+npm test       # builds, then vitest (mirrors the PHP test vectors)
 npm run build  # tsup -> dist (ESM + CJS + types)
 npm run lint   # tsc --noEmit
 ```
 
-- Tests sit beside the code (`src/**/*.test.ts`).
+- Tests sit beside the code (`src/**/*.test.ts`). `tests/dist.test.ts` tests the
+  built files, because a bundler can change what the source tests see.
+- A new error class also goes in the list at the end of `attribution/errors.ts`.
 - **Parity with PHP.** The same plan JSON and the same tree must yield the same
   rewards as [`particle-academy/fancy-mlm`](https://github.com/Particle-Academy/fancy-mlm-php);
   both test suites assert identical numbers.

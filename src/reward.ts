@@ -35,8 +35,14 @@ export interface RewardComputation {
  *
  * Pinned as `shared/decimal` cases 0013-0018 in
  * `@particle-academy/fancy-conformance`.
+ *
+ * @throws RangeError when the amount is NaN or infinite.
  */
 export function amountAsInt(reward: RewardComputation): number {
+  if (!Number.isFinite(reward.amount)) {
+    throw new RangeError(`fancy-mlm: a reward of ${reward.amount} does not fit an integer.`);
+  }
+
   const magnitude = Math.round(Math.abs(reward.amount));
 
   // Returned before the sign is reapplied: `-1 * 0` is `-0`, which compares

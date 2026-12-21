@@ -45,6 +45,8 @@ server-side package it is found with `search-backend-packages` (stack `node`);
 
 ## Traps
 
+- **`amountAsInt(reward)` throws a `RangeError`** for a `NaN` or infinite amount.
+  Catch it in your sink if a plan can produce one.
 - **`SessionHasher` needs a key.** Hashes are never unkeyed.
 - **`assignSponsor` must be atomic and set-once** (for example
   `UPDATE ... WHERE sponsor_id IS NULL`) and throw `SponsorImmutable` otherwise.

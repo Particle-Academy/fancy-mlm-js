@@ -50,3 +50,16 @@ export class UnknownMember extends AttributionError {
     return new UnknownMember(`fancy-mlm: no member ${memberId}.`);
   }
 }
+
+// A bundler may rename a class, and `error.name` comes from the class. The keys
+// here are never renamed, so they put the real names back.
+for (const [name, type] of Object.entries({
+  AttributionError,
+  SponsorImmutable,
+  SelfReferral,
+  SponsorCycle,
+  CorrectionUnauthorized,
+  UnknownMember,
+})) {
+  Object.defineProperty(type, "name", { value: name, configurable: true });
+}

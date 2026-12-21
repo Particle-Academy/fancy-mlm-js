@@ -15,6 +15,18 @@ upgrading.
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-21
+
+### Fixed
+
+- **`error.name` is right in the published build.** The sponsor errors
+  carried an underscore since 0.4.0: `_UnknownMember` instead of `UnknownMember`.
+  **What to do:** if you compare `error.name` with one of the underscored names,
+  remove the underscore. `instanceof` always worked and still does.
+- **`amountAsInt()` throws a `RangeError` for a `NaN` or infinite amount** instead
+  of returning it. Every other result is the same. **What to do:** nothing, unless
+  your numbers can be infinite; then catch it in your sink.
+
 ### Security
 
 - Patch the Vite development dependency tree for GHSA-p4f5-76q4-ffq7; dev-server only; the published package is unchanged.
