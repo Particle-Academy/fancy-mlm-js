@@ -52,7 +52,7 @@
     "prepublishOnly": "tsup"
   },
   "devDependencies": {
-    "@particle-academy/fancy-conformance": "^0.70.0",
+    "@particle-academy/fancy-conformance": "^0.71.0",
     "tsup": "^8.0.0",
     "typescript": "^5.4.0",
     "vitest": "^4.1.12"
