@@ -40,7 +40,7 @@ import {
  */
 
 /** Moved deliberately, with the range in package.json. A pin that follows disk asserts nothing. */
-const PINNED_SUITE_VERSION = "0.69.0";
+const PINNED_SUITE_VERSION = "0.70.0";
 
 const SUITES: Record<string, { rows: number; run: (c: ConformanceCase) => unknown }> = {
   "mlm/compensation": { rows: 50, run: compensation },

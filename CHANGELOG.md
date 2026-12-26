@@ -17,6 +17,7 @@ upgrading.
 
 ### Changed
 
+- Tests: the fancy-conformance pin moved from 0.69.0 to 0.70.0 (dev-only). No runtime change; nothing to do.
 - Tests: the attribution and sponsor-correction tables moved to
   `fancy-conformance` (dev-only), beside a new table for plans, tiers and
   rewards. This package and the PHP one run all 125 rows. No runtime change;
