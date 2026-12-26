@@ -15,6 +15,13 @@ upgrading.
 
 ## [Unreleased]
 
+### Changed
+
+- Tests: the attribution and sponsor-correction tables moved to
+  `fancy-conformance` (dev-only), beside a new table for plans, tiers and
+  rewards. This package and the PHP one run all 125 rows. No runtime change;
+  nothing to do.
+
 ## [0.5.1] - 2026-12-21
 
 ### Fixed

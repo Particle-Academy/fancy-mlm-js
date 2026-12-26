@@ -17,11 +17,11 @@ npm run lint   # tsc --noEmit
 - Tests sit beside the code (`src/**/*.test.ts`). `tests/dist.test.ts` tests the
   built files, because a bundler can change what the source tests see.
 - A new error class also goes in the list at the end of `attribution/errors.ts`.
-- **Parity with PHP.** The same plan JSON and the same tree must yield the same
-  rewards as [`particle-academy/fancy-mlm`](https://github.com/Particle-Academy/fancy-mlm-php);
-  both test suites assert identical numbers.
-- `src/attribution/fixtures/sponsor-correction.json` is byte-identical to the
-  PHP package's copy. Change both together.
+- **Parity with PHP.** Both packages run the `mlm/*` suites of
+  [`fancy-conformance`](https://github.com/Particle-Academy/fancy-conformance)
+  from the installed dev dependency (`tests/conformance.test.ts`): plans and
+  rewards, attribution, and sponsor correction. A behaviour change lands there
+  first. Move `PINNED_SUITE_VERSION` and the range in `package.json` together.
 - The package has zero runtime dependencies.
 
 ## Changelog

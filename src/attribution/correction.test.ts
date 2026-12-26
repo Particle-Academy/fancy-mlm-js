@@ -1,8 +1,6 @@
 import { describe, it, expect } from "vitest";
-import raw from "./fixtures/sponsor-correction.json?raw";
 import {
   ArrayAttributionStore,
-  AttributionError,
   CorrectionUnauthorized,
   InvalidInput,
   ReferralProgram,
@@ -17,91 +15,16 @@ import {
 } from "../index";
 
 /**
- * The audited admin override. Mirrors the PHP package's SponsorCorrectionTest,
- * and runs the shared `mlm/sponsor-correction` table it carries byte-for-byte.
+ * The audited admin override. Mirrors the PHP package's SponsorCorrectionTest.
+ * The shared `mlm/sponsor-correction` table runs in tests/conformance.test.ts.
  */
-const SHA256 = "570358bbf1f390f247cde2bcc8366be46fe03c803e5bd4959f00ee2eb7ab8301";
 const AT = new Date("2026-11-04T12:00:00Z");
-
-type Str = string | { repeat: string; times: number; then: string };
-type Step = { memberId: string; toSponsorId: string; reason: Str; actorId: Str };
-type AuditRow = { memberId: string; fromSponsorId: string; toSponsorId: string; reason: Str; actorId: Str };
-type Row = {
-  id: string;
-  input: { authorize: "absent" | "allow" | "deny" | "truthy"; members: Record<string, string | null>; steps: Step[] };
-  expected: { outcomes: string[]; sponsors: Record<string, string | null>; audit: AuditRow[] };
-};
-const fixture = JSON.parse(raw) as { cases: Row[] };
-
-const str = (v: Str): string => (typeof v === "string" ? v : v.repeat.repeat(v.times) + v.then);
-
-function authorizer(mode: Row["input"]["authorize"]): SponsorCorrectionAuthorizer | undefined {
-  switch (mode) {
-    case "absent":
-      return undefined;
-    case "allow":
-      return () => true;
-    case "deny":
-      return () => false;
-    case "truthy":
-      return (() => 1) as unknown as SponsorCorrectionAuthorizer;
-  }
-}
 
 function correctingProgram(store: AttributionStore, authorize?: SponsorCorrectionAuthorizer) {
   return new ReferralProgram(store, new SessionHasher("test-key"), policyFrom(), () => AT, CODE_DEFAULT_LENGTH, authorize);
 }
 
 const sponsoredStore = () => new ArrayAttributionStore().addMember("a").addMember("b").addMember("m", "a");
-
-async function sha256Hex(text: string): Promise<string> {
-  const g = globalThis as any;
-  const digest = new Uint8Array(await g.crypto.subtle.digest("SHA-256", new g.TextEncoder().encode(text)));
-  return Array.from(digest, (b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-async function run(row: Row) {
-  const store = new ArrayAttributionStore();
-  for (const [id, sponsor] of Object.entries(row.input.members)) store.addMember(id, sponsor);
-  const program = correctingProgram(store, authorizer(row.input.authorize));
-
-  const outcomes: string[] = [];
-  for (const step of row.input.steps) {
-    try {
-      await program.correctSponsor(step.memberId, step.toSponsorId, str(step.reason), str(step.actorId));
-      outcomes.push("corrected");
-    } catch (e) {
-      if (e instanceof InvalidInput) outcomes.push(`refused:${e.field}`);
-      else if (e instanceof AttributionError) outcomes.push(e.name);
-      else throw e;
-    }
-  }
-
-  const sponsors: Record<string, string | null> = {};
-  const audit: AuditRow[] = [];
-  for (const id of Object.keys(row.input.members)) {
-    sponsors[id] = await store.sponsorOf(id);
-    for (const c of await store.sponsorCorrections(id)) {
-      audit.push({ memberId: c.memberId, fromSponsorId: c.fromSponsorId, toSponsorId: c.toSponsorId, reason: c.reason, actorId: c.actorId });
-    }
-  }
-  return { outcomes, sponsors, audit };
-}
-
-const expected = (row: Row) => ({
-  ...row.expected,
-  audit: row.expected.audit.map((a) => ({ ...a, reason: str(a.reason), actorId: str(a.actorId) })),
-});
-
-describe("shared fixture: mlm/sponsor-correction", () => {
-  it("is byte-identical to the PHP twin's copy", async () => {
-    expect(await sha256Hex(raw.replace(/\r\n/g, "\n"))).toBe(SHA256);
-  });
-
-  it.each(fixture.cases.map((c) => [c.id, c] as const))("passes row %s", async (_id, row) => {
-    expect(await run(row)).toEqual(expected(row));
-  });
-});
 
 describe("correctSponsor", () => {
   it("returns the audit row it wrote, stamped by the clock", async () => {
